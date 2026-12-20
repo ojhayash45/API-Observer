@@ -1,0 +1,4 @@
+services:
+  prometheus:
+    volumes:
+      - ./observability/prometheus/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro

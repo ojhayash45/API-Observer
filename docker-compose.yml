@@ -1,0 +1,108 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      MONGO_URI: mongodb://mongodb:27017/api-observability
+      CORS_ORIGIN: http://localhost:3003,http://localhost:8080,http://localhost:3000
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      JAEGER_QUERY_URL: http://jaeger:16686
+      OTEL_SERVICE_NAME: api-observability-backend
+      SLOW_REQUEST_THRESHOLD_MS: 1000
+      ALLOW_LOCAL_DEMO_TARGETS: "true"
+      HISTORY_REQUIRE_AUTH: "false"
+      HISTORY_DELETE_API_KEY: ""
+    depends_on:
+      - mongodb
+      - jaeger
+
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #     args:
+  #       REACT_APP_API_URL: http://localhost:3000
+  #   ports:
+  #     - "8080:80"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        REACT_APP_API_URL: http://localhost:3000
+    ports:
+      - "8080:80"
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.61.0
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+
+  order-service:
+    build: ./demo-services/order-service
+    environment:
+      PORT: 3100
+      PAYMENT_SERVICE_URL: http://payment-service:3101
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      ORDER_DELAY_MS: 200
+    ports:
+      - "3100:3100"
+    depends_on:
+      - payment-service
+      - jaeger
+
+  payment-service:
+    build: ./demo-services/payment-service
+    environment:
+      PORT: 3101
+      INVENTORY_SERVICE_URL: http://inventory-service:3102
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      PAYMENT_DELAY_MS: 1500
+    ports:
+      - "3101:3101"
+    depends_on:
+      - inventory-service
+      - jaeger
+
+  inventory-service:
+    build: ./demo-services/inventory-service
+    environment:
+      PORT: 3102
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      INVENTORY_DELAY_MS: 300
+    ports:
+      - "3102:3102"
+    depends_on:
+      - jaeger
+
+volumes:
+  mongo-data:
