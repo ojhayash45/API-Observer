@@ -6,6 +6,7 @@ A MERN-style API testing and observability platform for executing HTTP requests,
 
 - React frontend: request builder, filtered analytics dashboard, request history, and in-app trace explorer
 - Express backend: request execution, SSRF protection, MongoDB analytics, Jaeger trace proxy, Prometheus metrics
+- MongoDB-backed accounts with hashed passwords and protected workspace/API access
 - OpenTelemetry: per-execution root spans, W3C trace context propagation, OTLP export to internal Jaeger
 - MongoDB: request and observability records
 - Demo chain: Order Service -> Payment Service -> Inventory Service
@@ -36,6 +37,16 @@ docker compose up --build
 - Grafana: http://localhost:3002 (admin/admin)
 
 Jaeger is available only on the Docker Compose network. The application backend queries it internally; its UI and collector ports are not published to the host.
+
+Open the frontend and choose **Register** to create an account. Sign in to access the dashboard, API builder, request history, and tracing workspace.
+
+For sessions that remain valid after a backend restart, set `AUTH_JWT_SECRET` in a `.env` file at the repository root. Generate a strong value with:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+Set `COOKIE_SECURE=true` when serving the application over HTTPS. If no auth secret is configured, the backend generates a temporary key and existing sessions expire when it restarts.
 
 ## Local Development
 
@@ -79,6 +90,8 @@ See `backend/.env.example`. Important variables:
 - `OTEL_SERVICE_NAME`: backend service name
 - `JAEGER_QUERY_URL`: Jaeger query API used only by the backend
 - `SLOW_REQUEST_THRESHOLD_MS`: default dashboard slow-request threshold (milliseconds)
+- `AUTH_JWT_SECRET`: secret used to sign login sessions; keep this private
+- `COOKIE_SECURE`: set to `true` when the frontend is served over HTTPS
 
 ## Execute a Request
 
@@ -121,6 +134,8 @@ The configured delays are 200 ms at Order, 1500 ms at Payment, and 300 ms at Inv
 
 The execution engine:
 
+- stores passwords as bcrypt hashes and uses HTTP-only, same-site session cookies
+- requires a valid session for the workspace and API endpoints
 - accepts only HTTP and HTTPS
 - blocks localhost and loopback targets by default
 - blocks private, internal, link-local, and IPv6 loopback ranges

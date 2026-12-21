@@ -30,27 +30,35 @@ test("metrics endpoint exposes Prometheus content", async () => {
   });
 });
 
-test("trace proxy rejects malformed trace IDs", async () => {
+test("protected API endpoints reject anonymous requests", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/traces/not-a-trace-id`);
-    assert.equal(response.status, 400);
-    assert.match((await response.json()).error, /32-character hexadecimal/i);
+    assert.equal(response.status, 401);
+    assert.match((await response.json()).error, /log in/i);
   });
 });
 
-test("analytics rejects invalid custom date ranges", async () => {
+test("session endpoint reports an anonymous visitor without an auth error", async () => {
   await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/api/analytics?range=custom&from=not-a-date&to=not-a-date`);
-    assert.equal(response.status, 400);
-    assert.match((await response.json()).error, /valid from and to dates/i);
+    const response = await fetch(`${baseUrl}/api/auth/me`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { user: null });
   });
 });
 
-test("request-history delete alias rejects malformed IDs", async () => {
+test("registration validates input before creating a user", async () => {
   await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/api/request-history/not-an-object-id`, { method: "DELETE" });
+    const response = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Test User", email: "test@example.com", password: "short" }),
+    });
     assert.equal(response.status, 400);
-    assert.match((await response.json()).error, /Invalid record ID/i);
+    assert.match((await response.json()).error, /at least 8 characters/i);
+
+    const emptyResponse = await fetch(`${baseUrl}/api/auth/register`, { method: "POST" });
+    assert.equal(emptyResponse.status, 400);
+    assert.match((await emptyResponse.json()).error, /name/i);
   });
 });
 

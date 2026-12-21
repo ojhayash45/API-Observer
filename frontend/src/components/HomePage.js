@@ -1,5 +1,7 @@
-import { Activity, ArrowDown, ArrowRight, BarChart3, Check, Clock3, GitBranch, Layers3, LockKeyhole, Radio, Send, ShieldCheck, Waypoints, Zap } from "lucide-react";
+import { useState } from "react";
+import { Activity, ArrowDown, ArrowRight, BarChart3, Check, Clock3, GitBranch, Layers3, LockKeyhole, LogOut, Radio, Send, ShieldCheck, Waypoints, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const workflow = [
   {
@@ -104,6 +106,18 @@ function ProductPreview() {
 }
 
 export default function HomePage() {
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
+
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(error.response?.data?.error || "Unable to log out. Please try again.");
+    }
+  };
+
   return (
     <div className="home-page">
       <header className="home-header">
@@ -117,10 +131,21 @@ export default function HomePage() {
           <a href="#benefits">Why API Observer</a>
         </nav>
         <div className="home-auth-actions">
-          <Link className="home-login" to="/login">Log in</Link>
-          <Link className="home-register" to="/register">Register <ArrowRight size={15} /></Link>
+          {user ? (
+            <>
+              <span className="home-user-greeting">Hi, {user.name}</span>
+              <Link className="home-login" to="/dashboard">Workspace</Link>
+              <button className="home-register" type="button" onClick={handleLogout}>Log out <LogOut size={15} /></button>
+            </>
+          ) : (
+            <>
+              <Link className="home-login" to="/login">Log in</Link>
+              <Link className="home-register" to="/register">Register <ArrowRight size={15} /></Link>
+            </>
+          )}
         </div>
       </header>
+      {logoutError && <div className="error-state home-logout-error" role="alert">{logoutError}</div>}
 
       <main>
         <section className="home-hero" id="overview">

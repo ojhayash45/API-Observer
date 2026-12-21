@@ -22,6 +22,8 @@ services:
       ALLOW_LOCAL_DEMO_TARGETS: "true"
       HISTORY_REQUIRE_AUTH: "false"
       HISTORY_DELETE_API_KEY: ""
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     depends_on:
       - mongodb
       - jaeger
