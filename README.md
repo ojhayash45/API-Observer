@@ -1,167 +1,146 @@
-# API Observability with Distributed Tracing
+# API Observer
 
-A MERN-style API testing and observability platform for executing HTTP requests, recording execution analytics in MongoDB, and viewing OpenTelemetry traces inside the application.
+Build an HTTP request, inspect the response, and follow the call across services. API Observer connects each execution to its request history, dashboard metrics, and OpenTelemetry trace.
 
-## Architecture
+**[Open API Observer](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/)** · [Sign in](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/login) · [Check API health](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/api/health)
 
-- React frontend: request builder, filtered analytics dashboard, request history, and in-app trace explorer
-- Express backend: request execution, SSRF protection, MongoDB analytics, Jaeger trace proxy, Prometheus metrics
-- MongoDB-backed accounts with hashed passwords and protected workspace/API access
-- OpenTelemetry: per-execution root spans, W3C trace context propagation, OTLP export to internal Jaeger
-- MongoDB: request and observability records
-- Demo chain: Order Service -> Payment Service -> Inventory Service
-- Prometheus: metrics scraping
-- Grafana: provisioned Prometheus datasource and API observability dashboard
+## Live workspace
 
-## Prerequisites
+| Page | What you can do |
+| --- | --- |
+| [API Builder](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/builder) | Send a request and inspect its status, response body, headers, and duration. |
+| [Dashboard](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/dashboard) | Filter recorded runs by endpoint, time, method, status, or latency. |
+| [Request History](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/history) | Review previous requests and open a trace with **Trace API**. |
 
-- Node.js 20+
-- npm
-- Docker and Docker Compose
-- MongoDB only for non-Docker local execution
+Workspace pages require sign-in. Registration on the Azure deployment is restricted to the owner's network. To try the full workflow without a hosted account, [run it locally](#run-locally-with-docker). Each account has its own request history, analytics, saved requests, and traces.
 
-## Quick Start
+## Request workflow
 
-1. Start the complete stack:
+[![API Observer workflow from the React builder through Express and the target API to MongoDB, Prometheus, and Jaeger](frontend/public/full-api-flow.svg)](frontend/public/full-api-flow.svg)
 
-```powershell
-cd "C:\Users\DeepShika\OneDrive\Desktop\Screen\Final_Year_Project - Copy"
-docker compose up --build
+[Open the full-size diagram](https://api-observer-ojhay4ad63af.indonesiacentral.cloudapp.azure.com/full-api-flow.svg) · [View the SVG in this repository](frontend/public/full-api-flow.svg)
+
+The Express backend authenticates the session, validates the target, and sends the request. It stores the execution record in MongoDB and returns the response and trace ID to the Builder. Prometheus collects metrics separately, and Jaeger receives spans from instrumented services.
+
+### Follow a request across services
+
+```mermaid
+sequenceDiagram
+    participant UI as API Builder
+    participant API as Express
+    participant O as Order
+    participant P as Payment
+    participant I as Inventory
+    participant DB as MongoDB
+    participant J as Jaeger
+    UI->>API: Send authenticated request
+    API->>API: Validate target and start trace
+    API->>O: POST /orders
+    O->>P: POST /payments
+    P->>I: POST /inventory/reserve
+    I-->>P: Reservation result
+    P-->>O: Payment result
+    O-->>API: Order result
+    API->>DB: Save execution for this account
+    API-->>UI: Response and trace ID
+    Note over API,J: Instrumented services export spans asynchronously
+    UI->>API: Select Trace API
+    API->>DB: Check trace ownership
+    API->>J: Fetch trace by ID
+    J-->>API: Spans
+    API-->>UI: Service timeline
 ```
 
-2. Open:
+1. Sign in and open **API Builder**.
+2. Choose **POST** and enter `http://order-service:3100/orders`. This internal address works through the Builder on the hosted site and in the full Docker stack.
+3. Enter a JSON body such as `{"item":"notebook","quantity":1}` and select **Send**.
+4. Select **Trace API** beside the response. Compare the Order, Payment, and Inventory spans to see where time was spent. If the trace is still being collected, retry after a few seconds.
+5. Open **Request History** or **Dashboard** to review your execution.
 
-- Frontend: http://localhost:8080
-- Backend health: http://localhost:3000/api/health
-- Prometheus: http://localhost:9090
-- Grafana: http://localhost:3002 (admin/admin)
+The demo services simulate an order. They do not charge a card or reserve real inventory. For an external request, try `GET https://jsonplaceholder.typicode.com/users/1`. External APIs that do not export spans to this Jaeger instance show only the outbound call.
 
-Jaeger is available only on the Docker Compose network. The application backend queries it internally; its UI and collector ports are not published to the host.
+## Run locally with Docker
 
-Open the frontend and choose **Register** to create an account. Sign in to access the dashboard, API builder, request history, and tracing workspace.
+Install Docker with Docker Compose, then run these commands from a terminal.
 
-For sessions that remain valid after a backend restart, set `AUTH_JWT_SECRET` in a `.env` file at the repository root. Generate a strong value with:
-
-```powershell
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```sh
+git clone https://github.com/ojhayash45/API-Observer.git
+cd API-Observer
+docker compose up -d --build
+docker compose ps
 ```
 
-Set `COOKIE_SECURE=true` when serving the application over HTTPS. If no auth secret is configured, the backend generates a temporary key and existing sessions expire when it restarts.
+Open [the local app](http://localhost:8080), select **Register**, and create a local account. Local accounts are separate from the hosted site.
 
-## Local Development
+| Local service | Address |
+| --- | --- |
+| Frontend | [localhost:8080](http://localhost:8080) |
+| Backend health | [localhost:3000/api/health](http://localhost:3000/api/health) |
+| Prometheus targets | [localhost:9090/targets](http://localhost:9090/targets) |
+| Grafana | [localhost:3002](http://localhost:3002) |
+| Jaeger | [localhost:16686](http://localhost:16686) |
 
-Backend:
+The development Compose file publishes service ports and uses development credentials. Run it on a trusted machine. The [Azure override](compose.azure.yml) publishes only the HTTPS gateway and its HTTP redirect. MongoDB, Jaeger, Prometheus, Grafana, and the demo services stay private.
+
+To stop the local stack while retaining its named MongoDB volume, run `docker compose down`.
+
+## Local development
+
+For development outside the full Compose stack, install Node.js 20 or later, npm, and MongoDB. Start MongoDB first. Use separate PowerShell terminals from the repository root.
+
+**Backend**
 
 ```powershell
 cd backend
-copy .env.example .env
-npm install
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+npm ci
+$env:PORT = "3001"
 npm start
 ```
 
-Frontend:
+**Frontend**
 
 ```powershell
 cd frontend
-npm install
-set REACT_APP_API_URL=http://localhost:3001
+npm ci
+$env:PORT = "3003"
+$env:REACT_APP_API_URL = "http://localhost:3001"
 npm start
 ```
 
-Local monitoring (with the backend running on port 3001):
+Open [localhost:3003](http://localhost:3003). To monitor this backend using Docker Desktop, run the following command from the repository root.
 
-```powershell
+```sh
 docker compose -f docker-compose.yml -f docker-compose.local-monitoring.yml up -d prometheus grafana
 ```
 
-Open Prometheus at http://localhost:9090 and Grafana at http://localhost:3002 (admin/admin). The local Prometheus configuration scrapes the host backend through Docker Desktop.
+## Configuration
 
-## Environment
+See [backend/.env.example](backend/.env.example) for local defaults. Keep credentials out of Git. The full local Compose stack reads `AUTH_JWT_SECRET` from a root `.env` file. Without a persistent secret, sessions expire when the backend restarts.
 
-See `backend/.env.example`. Important variables:
+| Variable | Purpose |
+| --- | --- |
+| `MONGO_URI`, `PORT`, `CORS_ORIGIN` | Database connection, listening port, and allowed frontend origin |
+| `AUTH_JWT_SECRET`, `COOKIE_SECURE` | Session signing and HTTPS-only cookies |
+| `EXECUTION_ORIGINS` | Allowed target origins on Azure, including JSONPlaceholder, HTTPBin, and the internal order service |
+| `ALLOW_LOCAL_DEMO_TARGETS` | Relaxes local target checks for development. Keep disabled on public deployments. |
+| `REQUEST_TIMEOUT_MS`, `MAX_RESPONSE_SIZE_BYTES` | Outbound time and response size limits |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME`, `JAEGER_QUERY_URL` | Trace export, service identity, and trace retrieval |
+| `SLOW_REQUEST_THRESHOLD_MS` | Default dashboard threshold for slow requests |
 
-- `MONGO_URI`: MongoDB connection string
-- `PORT`: backend port
-- `CORS_ORIGIN`: allowed frontend origin
-- `REQUEST_TIMEOUT_MS`: downstream HTTP timeout
-- `MAX_RESPONSE_SIZE_BYTES`: downstream response limit
-- `ALLOW_LOCAL_DEMO_TARGETS`: enables only explicitly approved local demo targets
-- `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint
-- `OTEL_SERVICE_NAME`: backend service name
-- `JAEGER_QUERY_URL`: Jaeger query API used only by the backend
-- `SLOW_REQUEST_THRESHOLD_MS`: default dashboard slow-request threshold (milliseconds)
-- `AUTH_JWT_SECRET`: secret used to sign login sessions; keep this private
-- `COOKIE_SECURE`: set to `true` when the frontend is served over HTTPS
+## Verification
 
-## Execute a Request
+After installing both sets of npm dependencies, start local MongoDB on port 27017. The account isolation test uses a temporary database and removes it after the test.
 
-1. Open the API Builder.
-2. Enter a public target URL or a Compose demo URL.
-3. For the local demo flow, set `ALLOW_LOCAL_DEMO_TARGETS=true` and use:
-
-```text
-POST http://order-service:3100/orders
+```sh
+npm --prefix backend test
+npm --prefix frontend run build
+docker compose config --quiet
 ```
-
-When running the frontend outside Docker, use `http://localhost:3100/orders`.
-
-Example demo body:
-
-```json
-{"orderId":"demo-1","amount":250,"item":"laptop"}
-```
-
-The backend creates a root span and propagates its W3C `traceparent` to downstream services. The returned trace ID belongs to that span and is attached to the stored request record. Use **Trace API** in the builder, dashboard, or history to fetch that exact trace through the backend; Jaeger is not opened separately. External APIs that are not instrumented appear as an outbound client span, while their internal work cannot be shown.
-
-The Dashboard reads actual execution records and supports time range, endpoint, method, status, latency, slow/failure, search, and table pagination/sorting filters. The slow threshold can also be changed in the dashboard. Network errors without an HTTP response are counted separately from HTTP status codes.
-
-Analytics are served at `GET /api/analytics` with query filters. Traces are proxied at `GET /api/traces/:traceId`. Execution records include a unique request ID, exact trace/span IDs, timestamps, status, duration, and classified network errors; raw request bodies and query parameter values are not copied into execution logs.
-
-## Demo Trace
-
-Send a POST request to the Order service through the API Builder and click **Trace API** beside the response. The trace is queried from internal Jaeger and displayed in the application.
-
-To demonstrate failure tracing:
-
-```powershell
-docker compose up -d inventory-service
-docker compose run --rm -e INVENTORY_FAIL=true inventory-service
-```
-
-The configured delays are 200 ms at Order, 1500 ms at Payment, and 300 ms at Inventory by default. Override `ORDER_DELAY_MS`, `PAYMENT_DELAY_MS`, `INVENTORY_DELAY_MS`, `PAYMENT_FAIL`, and `INVENTORY_FAIL` in `docker-compose.yml`.
-
-## Security
-
-The execution engine:
-
-- stores passwords as bcrypt hashes and uses HTTP-only, same-site session cookies
-- requires a valid session for the workspace and API endpoints
-- accepts only HTTP and HTTPS
-- blocks localhost and loopback targets by default
-- blocks private, internal, link-local, and IPv6 loopback ranges
-- blocks cloud metadata endpoints
-- resolves DNS and validates every resolved address
-- revalidates redirect destinations
-- applies timeouts and response size limits
-- removes cookies, authorization, API keys, proxy authorization, and host headers from forwarding/redaction paths
-
-## Tests
-
-```powershell
-cd backend
-npm test
-cd ../frontend
-npm run build
-cd ..
-docker compose config
-```
-
-Backend tests cover health, metrics, loopback protection, private IP protection, metadata protection, and protocol validation. Database integration and browser end-to-end tests require running MongoDB and the full Compose stack.
 
 ## Troubleshooting
 
-- MongoDB connection refused: start `docker compose up -d mongodb` or set `MONGO_URI` correctly.
-- Target blocked: verify it is public and not a private/internal address.
-- Local demo blocked: set `ALLOW_LOCAL_DEMO_TARGETS=true`.
-- Trace is not yet available: use **Trace API** again after a short wait and verify the backend can reach Jaeger on the Compose network.
-- Grafana has no values: verify Prometheus shows the backend target at http://localhost:9090/targets and that `/metrics` contains data.
+- **MongoDB connection refused** — Check `MONGO_URI` or start the local database with `docker compose up -d mongodb`.
+- **Target blocked** — Check the deployment's allowed origins. The internal order URL requires the demo services on the backend's Docker network.
+- **Missing trace** — Retry **Trace API** after a few seconds. Check that the backend can reach Jaeger and that the execution belongs to your account.
+- **Empty Grafana panels** — Check [Prometheus targets](http://localhost:9090/targets) and confirm the backend is reporting metrics.
