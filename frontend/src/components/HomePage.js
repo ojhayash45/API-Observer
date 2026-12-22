@@ -122,7 +122,7 @@ export default function HomePage() {
     <div className="home-page">
       <header className="home-header">
         <Link className="home-brand" to="/" aria-label="API Observer home">
-          <span className="home-brand-mark"><Activity size={21} strokeWidth={2.5} /></span>
+          <img className="home-brand-mark" src="/api-observer.svg" alt="" />
           <span>API<span className="brand-accent">Observer</span><small>TEST · TRACE · UNDERSTAND</small></span>
         </Link>
         <nav className="home-nav" aria-label="Main navigation">
@@ -223,7 +223,7 @@ export default function HomePage() {
 
       <footer className="home-footer">
         <Link className="home-brand" to="/" aria-label="API Observer home">
-          <span className="home-brand-mark"><Activity size={18} strokeWidth={2.5} /></span>
+          <img className="home-brand-mark" src="/api-observer.svg" alt="" />
           <span>API<span className="brand-accent">Observer</span></span>
         </Link>
         <span>One workspace for API testing and observability.</span>

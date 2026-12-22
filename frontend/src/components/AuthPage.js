@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -39,7 +39,7 @@ export default function AuthPage({ mode }) {
       <Link to="/" className="auth-back-link"><ArrowLeft size={15} /> Back to overview</Link>
       <section className="auth-card" aria-labelledby="auth-title">
         <Link className="auth-brand" to="/" aria-label="API Observer home">
-          <span className="home-brand-mark"><Activity size={21} strokeWidth={2.5} /></span>
+          <img className="home-brand-mark" src="/api-observer.svg" alt="" />
           <span>API<span className="brand-accent">Observer</span></span>
         </Link>
         <span className="auth-kicker"><LockKeyhole size={13} /> YOUR OBSERVABILITY WORKSPACE</span>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 236">
+  <title>API Observer</title>
+  <rect width="236" height="236" rx="48" fill="#fff"/>
+  <g fill="#0b1d34">
+    <path id="left" d="M74 57C89 45 109 60 94 73L39 116Q36 118 39 120L93 163C107 175 89 189 74 179L11 130Q0 118 11 106Z"/>
+    <use href="#left" transform="translate(236 0) scale(-1 1)"/>
+    <circle cx="118" cy="118" r="29" stroke="#00d398" stroke-width="23"/>
+  </g>
+</svg>

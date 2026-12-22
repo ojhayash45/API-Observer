@@ -31,7 +31,7 @@ export default function Layout({ children }) {
     <div className="app-shell">
       <aside className="sidebar">
         <Link to="/" className="brand" aria-label="API Observer home">
-          <span className="brand-mark"><Activity size={20} /></span>
+          <img className="brand-mark" src="/api-observer.svg" alt="" />
           <div><strong>API Observer</strong><small>Test · Trace · Understand</small></div>
         </Link>
         <nav>

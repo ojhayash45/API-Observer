@@ -473,10 +473,7 @@ body, .app-shell, .home-page, .auth-loading {
   border-color: var(--line);
 }
 
-.brand-mark, .home-brand-mark {
-  color: var(--bg);
-  background: var(--accent);
-}
+.brand-mark, .home-brand-mark { object-fit: contain; background: transparent; flex-shrink: 0; }
 
 .nav-link:hover, .nav-link.active {
   color: var(--accent);
@@ -503,7 +500,7 @@ body, .app-shell, .home-page, .auth-loading {
   border-bottom-color: var(--line);
 }
 
-.home-brand-mark, .home-register, .home-primary-button, .auth-submit {
+.home-register, .home-primary-button, .auth-submit {
   color: var(--bg);
   background: var(--accent);
   border-color: var(--accent);
