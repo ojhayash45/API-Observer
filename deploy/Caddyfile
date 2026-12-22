@@ -1,0 +1,23 @@
+{$SITE} {
+    encode gzip
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+        Strict-Transport-Security max-age=86400
+    }
+    request_body {
+        max_size 1MB
+    }
+    @api path /api/* /socket.io/*
+    handle @api {
+        reverse_proxy backend:3000
+    }
+    handle /metrics* {
+        respond 404
+    }
+    handle {
+        reverse_proxy frontend:80
+    }
+}

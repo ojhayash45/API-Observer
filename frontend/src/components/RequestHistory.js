@@ -4,8 +4,9 @@ import TraceViewer from "./TraceViewer";
 
 const API = process.env.REACT_APP_API_URL || "http://localhost:3000";
 
-export default function RequestHistory({ traceOnly = false }) {
+export default function RequestHistory() {
   const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [method, setMethod] = useState("");
   const [status, setStatus] = useState("");
@@ -16,11 +17,21 @@ export default function RequestHistory({ traceOnly = false }) {
 
   useEffect(() => {
     const params = { search, method, status };
-    axios.get(`${API}/api/logs`, { params }).then(({ data }) => {
-      setLogs(traceOnly ? data.filter((log) => log.traceId) : data);
+    const controller = new AbortController();
+    setLoading(true);
+    setLogs([]);
+    setError("");
+    axios.get(`${API}/api/logs`, { params, signal: controller.signal }).then(({ data }) => {
+      if (controller.signal.aborted) return;
+      setLogs(data);
       setError("");
-    }).catch((err) => setError(err.response?.data?.error || "Unable to load request history"));
-  }, [search, method, status, traceOnly]);
+    }).catch((err) => {
+      if (!controller.signal.aborted) setError(err.response?.data?.error || "Unable to load request history");
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [search, method, status]);
 
   const deleteRecord = async (record) => {
     if (!window.confirm("Permanently delete this API request history record?")) return;
@@ -48,7 +59,7 @@ export default function RequestHistory({ traceOnly = false }) {
 
   return (
     <div>
-      <div className="page-heading"><p className="eyebrow">Observability</p><h1>{traceOnly ? "Distributed Tracing" : "Request History"}</h1></div>
+      <div className="page-heading"><p className="eyebrow">Observability</p><h1>Request History</h1></div>
       <div className="filters">
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search URL" />
         <select value={method} onChange={(event) => setMethod(event.target.value)}><option value="">All methods</option>{["GET", "POST", "PUT", "PATCH", "DELETE"].map((item) => <option key={item}>{item}</option>)}</select>
@@ -57,7 +68,7 @@ export default function RequestHistory({ traceOnly = false }) {
       {error && <div className="error-state">{error}</div>}
       {notice && <div className="success-state">{notice}</div>}
       <section className="panel table-wrap">
-        {logs.length === 0 ? <div className="empty-state">No matching request records.</div> : (
+        {loading ? <div className="empty-state">Loading request history...</div> : logs.length === 0 && error ? null : logs.length === 0 ? <div className="empty-state">No matching request records.</div> : (
           <table className="history-table">
             <thead><tr><th>Method</th><th>URL</th><th>Status</th><th>Time</th><th>Executed</th><th>Trace</th><th>Actions</th></tr></thead>
             <tbody>{logs.map((log) => (

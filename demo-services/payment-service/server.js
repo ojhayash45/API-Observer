@@ -7,7 +7,7 @@ const sdk = new NodeSDK({ serviceName: "payment-service", traceExporter: new OTL
 sdk.start();
 
 const express = require("express");
-const { context, propagation } = require("@opentelemetry/api");
+const axios = require("axios");
 const app = express();
 app.use(express.json());
 
@@ -21,16 +21,10 @@ app.post("/payments", async (req, res) => {
       return res.status(402).json({ success: false, error: "Payment failed" });
     }
     try {
-      const inventoryHeaders = { "content-type": "application/json" };
-      propagation.inject(context.active(), inventoryHeaders);
-      const inventoryResponse = await fetch(`${process.env.INVENTORY_SERVICE_URL || "http://inventory-service:3102"}/inventory/reserve`, {
-        method: "POST",
-        headers: inventoryHeaders,
-        body: JSON.stringify(req.body || {}),
-        signal: AbortSignal.timeout(10000),
+      const inventoryResponse = await axios.post(`${process.env.INVENTORY_SERVICE_URL || "http://inventory-service:3102"}/inventory/reserve`, req.body || {}, {
+        timeout: 10000, maxRedirects: 0, proxy: false,
       });
-      const inventory = await inventoryResponse.json();
-      if (!inventoryResponse.ok) throw new Error(`Inventory service returned HTTP ${inventoryResponse.status}`);
+      const inventory = inventoryResponse.data;
       span.setAttribute("http.status_code", 200);
       span.end();
       res.json({ success: true, paymentId: `pay-${Date.now()}`, inventory });

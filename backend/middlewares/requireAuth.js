@@ -24,6 +24,7 @@ module.exports = async function requireAuth(req, res, next) {
   const user = await User.findById(payload.sub).select("name email");
   if (!user) return res.status(401).json({ error: "Your account is no longer available." });
 
+  req.sessionExpiresAt = payload.exp * 1000;
   req.user = {
     id: user.id,
     name: user.name,

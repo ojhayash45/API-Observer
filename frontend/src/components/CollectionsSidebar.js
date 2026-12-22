@@ -9,7 +9,7 @@ export default function CollectionsSidebar({ onSelect }) {
 
   // 🔥 Fetch collections
   const fetchCollections = async () => {
-    const res = await axios.get("http://localhost:3001/api/collections");
+    const res = await axios.get(`${process.env.REACT_APP_API_URL || "http://localhost:3000"}/api/collections`);
     setCollections(res.data);
   };
 
@@ -22,7 +22,7 @@ export default function CollectionsSidebar({ onSelect }) {
     if (requests[collectionId]) return;
 
     const res = await axios.get(
-      `http://localhost:3000/api/collections/${collectionId}/requests`
+      `${process.env.REACT_APP_API_URL || "http://localhost:3000"}/api/collections/${collectionId}/requests`
     );
 
     setRequests((prev) => ({
@@ -37,7 +37,7 @@ export default function CollectionsSidebar({ onSelect }) {
   };
 
   const createCollection = async () => {
-    await axios.post("http://localhost:3001/api/collections", { name });
+    await axios.post(`${process.env.REACT_APP_API_URL || "http://localhost:3000"}/api/collections`, { name });
     setName("");
     fetchCollections();
   };

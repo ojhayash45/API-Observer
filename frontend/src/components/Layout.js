@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, Braces, Clock3, Gauge, LogOut, Route as RouteIcon, Settings } from "lucide-react";
+import { Activity, ArrowLeft, Braces, Clock3, LogOut, Settings } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -7,8 +7,6 @@ const links = [
   ["/dashboard", "Dashboard", Activity],
   ["/builder", "API Builder", Braces],
   ["/history", "Request History", Clock3],
-  ["/metrics", "Metrics", Gauge],
-  ["/tracing", "Distributed Tracing", RouteIcon],
   ["/settings", "Settings", Settings],
 ];
 

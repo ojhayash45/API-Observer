@@ -22,9 +22,16 @@ async function start() {
     },
   });
 
+  io.engine.use(require("cookie-parser")());
+  io.use((socket, next) => {
+    const deny = { status: () => ({ json: () => next(new Error("Login required")) }) };
+    require("./middlewares/requireAuth")(socket.request, deny, next).catch(next);
+  });
   app.set("io", io);
   io.on("connection", (socket) => {
-    console.log(`Socket connected: ${socket.id}`);
+    socket.join("user:" + socket.request.user.id);
+    const timer = setTimeout(() => socket.disconnect(true), Math.max(0, socket.request.sessionExpiresAt - Date.now()));
+    socket.once("disconnect", () => clearTimeout(timer));
   });
 
   server.listen(port, "0.0.0.0", () => {

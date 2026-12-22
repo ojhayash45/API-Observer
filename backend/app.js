@@ -6,6 +6,17 @@ require("dotenv").config();
 const app = express();
 const { corsOptions } = require("./config/cors");
 
+if (process.env.OWNER_IP) {
+  const rateLimit = require("express-rate-limit");
+  app.set("trust proxy", 1);
+  app.use((req, res, next) => {
+    if (req.get("origin") && req.get("origin") !== process.env.CORS_ORIGIN) {
+      return res.sendStatus(403);
+    }
+    next();
+  });
+  app.use("/api/requests", rateLimit({ windowMs: 60000, limit: 30 }));
+}
 app.use(cors(corsOptions));
 app.use(express.json({ limit: process.env.REQUEST_BODY_LIMIT || "1mb" }));
 app.use(cookieParser());
@@ -25,6 +36,10 @@ app.get("/metrics", async (req, res) => {
   res.end(await client.register.metrics());
 });
 
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api", require("./middlewares/requireAuth"));
 app.use("/api/requests", require("./routes/requestRoutes"));

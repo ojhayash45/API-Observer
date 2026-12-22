@@ -24,6 +24,9 @@ function setSessionCookie(res, user) {
 }
 
 exports.register = async (req, res) => {
+  if (process.env.OWNER_IP && req.ip !== process.env.OWNER_IP) {
+    return res.status(403).json({ error: "Registration is restricted to the deployment owner's network." });
+  }
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -76,6 +79,12 @@ exports.currentUser = (req, res) => {
 };
 
 exports.logout = (req, res) => {
+  const token = req.cookies?.[authCookieName];
+  if (token) {
+    for (const socket of req.app.get("io")?.sockets.sockets.values() || []) {
+      if (socket.request.cookies?.[authCookieName] === token) socket.disconnect(true);
+    }
+  }
   res.clearCookie(authCookieName, authCookieOptions);
   res.status(204).end();
 };

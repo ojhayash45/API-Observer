@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const collectionSchema = new mongoose.Schema({
+  ownerId: { type: String, required: true, immutable: true, index: true },
   name: {
     type: String,
     required: true,
@@ -14,7 +15,6 @@ const collectionSchema = new mongoose.Schema({
     default: null,
   },
 
-  userId: String, // for auth later
 }, { timestamps: true });
 
 module.exports = mongoose.model("Collection", collectionSchema);

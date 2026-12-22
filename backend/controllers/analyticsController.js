@@ -210,7 +210,7 @@ exports.getDashboard = async (req, res, next) => {
     ];
 
     const [result] = await Log.aggregate([
-      { $match: { createdAt } },
+      { $match: { ownerId: req.user.id, createdAt } },
       { $facet: {
         overview: [
           { $match: match },
@@ -302,7 +302,7 @@ exports.getDashboard = async (req, res, next) => {
     let apiDetailsResult = null;
     if (endpointSelected) {
       const [details] = await Log.aggregate([
-        { $match: { createdAt } },
+        { $match: { ownerId: req.user.id, createdAt } },
         { $match: match },
         ...detailsPipeline,
       ]).allowDiskUse(true);

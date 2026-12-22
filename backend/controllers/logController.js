@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 exports.getLogs = async (req, res, next) => {
   try {
     const { search, method, status, limit = 100 } = req.query;
-    const filter = {};
+    const filter = { ownerId: req.user.id };
 
     if (search) filter.url = { $regex: search, $options: "i" };
     if (method) filter.method = String(method).toUpperCase();
@@ -25,7 +25,7 @@ exports.getLogs = async (req, res, next) => {
 
 exports.getLogById = async (req, res, next) => {
   try {
-    const log = await Log.findById(req.params.id);
+    const log = await Log.findOne({ _id: req.params.id, ownerId: req.user.id });
     if (!log) return res.status(404).json({ error: "Request log not found" });
     res.json(log);
   } catch (error) {
@@ -46,7 +46,7 @@ exports.deleteLog = async (req, res, next) => {
       return res.status(400).json({ error: "Invalid record ID" });
     }
 
-    const deleted = await Log.findByIdAndDelete(id);
+    const deleted = await Log.findOneAndDelete({ _id: id, ownerId: req.user.id });
 
     if (!deleted) {
       return res.status(404).json({ error: "Request history record not found" });
@@ -65,6 +65,7 @@ exports.deleteLog = async (req, res, next) => {
 exports.getStats = async (req, res, next) => {
   try {
     const [totals] = await Log.aggregate([
+      { $match: { ownerId: req.user.id } },
       { $group: {
         _id: null,
         total: { $sum: 1 },
@@ -75,11 +76,12 @@ exports.getStats = async (req, res, next) => {
     ]);
 
     const statusDistribution = await Log.aggregate([
+      { $match: { ownerId: req.user.id } },
       { $group: { _id: "$statusCode", count: { $sum: 1 } } },
       { $sort: { _id: 1 } },
     ]);
 
-    const recent = await Log.find().sort({ createdAt: -1 }).limit(50).lean();
+    const recent = await Log.find({ ownerId: req.user.id }).sort({ createdAt: -1 }).limit(50).lean();
     const latencyTrend = recent.slice().reverse().map((log) => ({
       time: new Date(log.createdAt).toLocaleTimeString(),
       responseTime: log.responseTime,

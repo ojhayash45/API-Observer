@@ -1,3 +1,4 @@
+const Collection = require("../models/Collection");
 const Request = require("../models/Request");
 const Log = require("../models/Log");
 const Environment = require("../models/Environment");
@@ -10,7 +11,7 @@ const { flushPendingSpans } = require("../config/tracing");
 const { fetchTrace } = require("../services/traceService");
 
 const blockedForwardHeaders = new Set([
-  "host", "connection", "cookie", "authorization", "proxy-authorization", "x-api-key"
+  "content-length", "transfer-encoding", "host", "connection", "cookie", "authorization", "proxy-authorization", "x-api-key"
 ]);
 
 /**
@@ -18,16 +19,16 @@ const blockedForwardHeaders = new Set([
  * the trace is stored in Jaeger and update the Log record accordingly.
  * This runs in the background — the HTTP response has already been sent.
  */
-async function updateTraceStatusInBackground(requestId, traceId) {
+async function updateTraceStatusInBackground(requestId, traceId, ownerId) {
   try {
     const traceData = await fetchTrace(traceId);
     const newStatus = traceData ? "available" : "not_available";
-    await Log.updateOne({ requestId }, { $set: { traceStatus: newStatus } });
+    await Log.updateOne({ requestId, ownerId }, { $set: { traceStatus: newStatus } });
     console.log(`Trace status updated: requestId=${requestId} traceId=${traceId} status=${newStatus}`);
   } catch (error) {
     // Don't crash — this is a best-effort background update.
     const newStatus = error.status === 503 || error.status === 504 ? "not_available" : "not_available";
-    await Log.updateOne({ requestId }, { $set: { traceStatus: newStatus } }).catch(() => {});
+    await Log.updateOne({ requestId, ownerId }, { $set: { traceStatus: newStatus } }).catch(() => {});
     console.error(`Failed to confirm trace in Jaeger for requestId=${requestId}:`, error.message);
   }
 }
@@ -81,6 +82,7 @@ async function saveExecutionRecord(record) {
 
 exports.executeRequest = async (req, res) => {
   const { method = "GET", url, headers = {}, queryParams = {}, body } = req.body || {};
+  const ownerId = req.user.id;
   const normalizedMethod = String(method).toUpperCase();
 
   if (!url) return res.status(400).json({ error: "Target URL is required" });
@@ -131,6 +133,7 @@ exports.executeRequest = async (req, res) => {
         response = await axios({
           method: normalizedMethod,
           url: currentUrl.toString(),
+          proxy: false,
           params: queryParams,
           headers: outboundHeaders,
           data: ["GET", "DELETE"].includes(normalizedMethod) ? undefined : body,
@@ -162,6 +165,7 @@ exports.executeRequest = async (req, res) => {
       payloadSize.observe({ direction: "response" }, responseSize);
 
       await saveExecutionRecord({
+        ownerId,
         requestId,
         url: endpoint,
         method: normalizedMethod,
@@ -207,6 +211,7 @@ exports.executeRequest = async (req, res) => {
       span.setStatus({ code: SpanStatusCode.ERROR, message: error.message });
 
       await saveExecutionRecord({
+        ownerId,
         requestId,
         url: endpoint,
         method: normalizedMethod,
@@ -245,7 +250,7 @@ exports.executeRequest = async (req, res) => {
       await flushPendingSpans();
       // Fire-and-forget: confirm trace in Jaeger and update the DB record.
       // This runs after the HTTP response has been sent to the client.
-      setImmediate(() => updateTraceStatusInBackground(requestId, traceId));
+      setImmediate(() => updateTraceStatusInBackground(requestId, traceId, ownerId));
     }
   });
 };
@@ -255,24 +260,26 @@ const { executeWithRetry } = require("../services/apiExecutor");
 
 // ✅ Create Request
 exports.createRequest = async (req, res) => {
-  try {
-    const request = await Request.create(req.body);
-    res.json(request);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const ownerId = req.user.id;
+  const { name, method, url, headers, queryParams, body } = req.body || {};
+  const collectionId = req.params.collectionId ?? req.body?.collectionId;
+  if (collectionId != null && (typeof collectionId !== "string" || !await Collection.exists({ _id: collectionId, ownerId }))) {
+    return res.status(404).json({ error: "Collection not found" });
   }
+  const request = await Request.create({ ownerId, collectionId, name, method, url, headers, queryParams, body });
+  res.json(request);
 };
 
 // ✅ Run Single Request (WITH RETRY)
 exports.runRequest = async (req, res) => {
   let span;
   try {
-    const request = await Request.findById(req.params.id);
+    const request = await Request.findOne({ _id: req.params.id, ownerId: req.user.id });
     if (!request) {
       return res.status(404).json({ error: "Request not found" });
     }
 
-    const env = await Environment.findOne({ name: "dev" });
+    const env = await Environment.findOne({ name: "dev", ownerId: req.user.id });
     const envVars = env ? Object.fromEntries(env.variables) : {};
     const io = req.app.get("io");
     const requestId = crypto.randomUUID();
@@ -293,7 +300,7 @@ exports.runRequest = async (req, res) => {
     const spanId = /^[0-9a-f]{16}$/i.test(spanContext.spanId) ? spanContext.spanId : undefined;
     const activeContext = trace.setSpan(context.active(), span);
 
-    io?.emit("api-started", {
+    io?.to("user:" + req.user.id).emit("api-started", {
       requestId,
       message: "API execution started"
     });
@@ -317,13 +324,14 @@ exports.runRequest = async (req, res) => {
     }
 
     const tracedResult = { ...result, requestId, traceId, spanId, traceStatus: "pending" };
-    io?.emit("api-finished", {
+    io?.to("user:" + req.user.id).emit("api-finished", {
       requestId,
       result: tracedResult,
       steps,
     });
 
     await Log.create({
+      ownerId: req.user.id,
       requestId,
       url: endpoint,
       method: request.method,
@@ -355,15 +363,4 @@ exports.runRequest = async (req, res) => {
   }
 };
 // ✅ Save request into collection
-exports.saveToCollection = async (req, res) => {
-  try {
-    const request = await Request.create({
-      ...req.body,
-      collectionId: req.params.collectionId
-    });
-
-    res.json(request);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
+exports.saveToCollection = exports.createRequest;

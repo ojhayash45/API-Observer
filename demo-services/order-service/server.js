@@ -7,7 +7,7 @@ const sdk = new NodeSDK({ serviceName: "order-service", traceExporter: new OTLPT
 sdk.start();
 
 const express = require("express");
-const { context, propagation } = require("@opentelemetry/api");
+const axios = require("axios");
 const app = express();
 app.use(express.json());
 
@@ -17,16 +17,10 @@ app.post("/orders", async (req, res) => {
     span.setAttribute("order.service", "order-service");
     await new Promise((resolve) => setTimeout(resolve, Number(process.env.ORDER_DELAY_MS || 200)));
     try {
-      const paymentHeaders = { "content-type": "application/json" };
-      propagation.inject(context.active(), paymentHeaders);
-      const paymentResponse = await fetch(`${process.env.PAYMENT_SERVICE_URL || "http://payment-service:3101"}/payments`, {
-        method: "POST",
-        headers: paymentHeaders,
-        body: JSON.stringify(req.body || {}),
-        signal: AbortSignal.timeout(10000),
+      const paymentResponse = await axios.post(`${process.env.PAYMENT_SERVICE_URL || "http://payment-service:3101"}/payments`, req.body || {}, {
+        timeout: 10000, maxRedirects: 0, proxy: false,
       });
-      const payment = await paymentResponse.json();
-      if (!paymentResponse.ok) throw new Error(`Payment service returned HTTP ${paymentResponse.status}`);
+      const payment = paymentResponse.data;
       span.setAttribute("http.status_code", 200);
       span.end();
       res.json({ success: true, orderId: `order-${Date.now()}`, payment });

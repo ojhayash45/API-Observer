@@ -31,9 +31,7 @@ function App() {
           <Route path="/dashboard" element={<ProtectedPage><Layout><Dashboard /></Layout></ProtectedPage>} />
           <Route path="/builder" element={<ProtectedPage><Layout><AdvancedApiBuilder /></Layout></ProtectedPage>} />
           <Route path="/history" element={<ProtectedPage><Layout><RequestHistory /></Layout></ProtectedPage>} />
-          <Route path="/metrics" element={<ProtectedPage><Layout><Dashboard /></Layout></ProtectedPage>} />
-          <Route path="/tracing" element={<ProtectedPage><Layout><RequestHistory traceOnly /></Layout></ProtectedPage>} />
-          <Route path="/settings" element={<ProtectedPage><Layout><div className="panel"><h2>Settings</h2><p>Backend: http://localhost:3000</p><p>Prometheus: http://localhost:9090</p><p>Grafana: http://localhost:3002</p><p>Tracing: Jaeger is queried internally by the backend.</p></div></Layout></ProtectedPage>} />
+          <Route path="/settings" element={<ProtectedPage><Layout><div className="panel"><h2>Settings</h2><p>Backend: {process.env.REACT_APP_API_URL || "http://localhost:3000"}</p><p>Prometheus and Grafana are private.</p><p>Tracing: Jaeger is queried internally by the backend.</p></div></Layout></ProtectedPage>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

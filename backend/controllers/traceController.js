@@ -1,3 +1,4 @@
+const Log = require("../models/Log");
 const { fetchTrace } = require("../services/traceService");
 
 exports.getTrace = async (req, res, next) => {
@@ -7,7 +8,9 @@ exports.getTrace = async (req, res, next) => {
   }
 
   try {
-    const trace = await fetchTrace(traceId);
+    const owned = await Log.exists({ ownerId: req.user.id, traceId: traceId.toLowerCase() });
+    if (!owned) return res.status(404).json({ error: "Trace not found" });
+    const trace = await fetchTrace(traceId.toLowerCase());
     if (!trace) {
       return res.status(404).json({
         error: "This trace is still being collected or is unavailable",

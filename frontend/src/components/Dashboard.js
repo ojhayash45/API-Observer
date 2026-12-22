@@ -154,6 +154,10 @@ export default function Dashboard() {
       {error && <div className="error-state dashboard-error">{error}</div>}
       {loading && <div className="loading-line">Updating analytics…</div>}
 
+      {!loading && !error && !overview.totalRequests && (
+        <div className="panel empty-state">No requests match these filters. Run a request in API Builder or change the filters.</div>
+      )}
+      {!error && overview.totalRequests > 0 && <>
       <div className="metric-grid">
         {cards.map(([label, value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value}</strong></div>)}
       </div>
@@ -325,6 +329,7 @@ export default function Dashboard() {
         </div>
       </section>
 
+      </>}
       {selectedRecord && (
         <div className="trace-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setSelectedRecord(null);

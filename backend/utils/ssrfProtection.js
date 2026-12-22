@@ -37,6 +37,18 @@ async function validateTargetUrl(rawUrl, allowLocalDemo = false) {
     throw new Error("Only HTTP and HTTPS protocols are supported");
   }
 
+  if (process.env.EXECUTION_ORIGINS) {
+    const allowed = process.env.EXECUTION_ORIGINS.split(",");
+    if (parsed.username || parsed.password || !allowed.includes(parsed.origin)) {
+      throw new Error("Target outside configured execution origins");
+    }
+    if (parsed.origin === "http://order-service:3100") {
+      if (parsed.pathname !== "/orders") throw new Error("Invalid demo target");
+      return parsed;
+    }
+    allowLocalDemo = false;
+  }
+
   if (blockedHostnames.has(parsed.hostname.toLowerCase()) && !allowLocalDemo) {
     throw new Error("Loopback and localhost targets are blocked");
   }

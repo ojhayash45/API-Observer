@@ -4,6 +4,13 @@ import axios from "axios";
 const API = process.env.REACT_APP_API_URL || "http://localhost:3000";
 const AuthContext = createContext(null);
 
+function announceSessionChange() {
+  if (!window.BroadcastChannel) return;
+  const channel = new window.BroadcastChannel("api-observer-session");
+  channel.postMessage("refresh");
+  channel.close();
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -29,12 +36,35 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshUser();
+    const channel = window.BroadcastChannel && new window.BroadcastChannel("api-observer-session");
+    const clearWorkspace = () => {
+      setUser(null);
+      refreshUser();
+    };
+    if (channel) channel.onmessage = clearWorkspace;
+    const onRestore = (event) => {
+      if (event.persisted) clearWorkspace();
+    };
+    window.addEventListener("pageshow", onRestore);
+    const interceptor = axios.interceptors.response.use(undefined, (error) => {
+      const url = error.config?.url || "";
+      if (error.response?.status === 401 && url.startsWith(API + "/api/") && !url.startsWith(API + "/api/auth/")) {
+        setUser(null);
+      }
+      return Promise.reject(error);
+    });
+    return () => {
+      channel?.close();
+      window.removeEventListener("pageshow", onRestore);
+      axios.interceptors.response.eject(interceptor);
+    };
   }, [refreshUser]);
 
   const authenticate = useCallback(async (endpoint, credentials) => {
     const { data } = await axios.post(`${API}/api/auth/${endpoint}`, credentials);
     setUser(data.user);
     setStatusError("");
+    announceSessionChange();
     return data.user;
   }, []);
 
@@ -43,6 +73,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await axios.post(`${API}/api/auth/logout`);
+    announceSessionChange();
     setUser(null);
   }, []);
 

@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const logSchema = new mongoose.Schema({
+  ownerId: { type: String, required: true, immutable: true, index: true },
   requestId: { type: String, required: true, index: true },
   url: { type: String, required: true, index: true },
   method: { type: String, required: true, enum: ["GET", "POST", "PUT", "PATCH", "DELETE"], index: true },
@@ -24,7 +25,8 @@ const logSchema = new mongoose.Schema({
   steps: [{ step: String, time: Number }],
 }, { timestamps: true });
 
-logSchema.index({ createdAt: -1 });
+logSchema.index({ ownerId: 1, createdAt: -1 });
+logSchema.index({ ownerId: 1, traceId: 1 });
 logSchema.index({ createdAt: -1, url: 1, method: 1 });
 
 module.exports = mongoose.model("Log", logSchema);

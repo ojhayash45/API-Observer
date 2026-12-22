@@ -19,12 +19,20 @@ const executeApi = async (reqData, envVars = {}) => {
 
   try {
     const finalUrl = replaceVariables(reqData.url, envVars);
-    const headers = { ...(reqData.headers || {}) };
+    const { validateTargetUrl } = require("../utils/ssrfProtection");
+    const target = await validateTargetUrl(finalUrl);
+    const headers = Object.fromEntries(Object.entries(reqData.headers || {}).filter(
+      ([name]) => !/^(host|connection|cookie|authorization|proxy-authorization|x-api-key|content-length|transfer-encoding)$/i.test(name)
+    ));
     propagation.inject(context.active(), headers);
 
     const response = await axios({
       method: reqData.method,
-      url: finalUrl,
+      url: target.toString(),
+      maxRedirects: 0,
+      proxy: false,
+      timeout: Number(process.env.REQUEST_TIMEOUT_MS || 12000),
+      maxContentLength: Number(process.env.MAX_RESPONSE_SIZE_BYTES || 2097152),
       headers,
       params: reqData.queryParams,
       data: reqData.body,

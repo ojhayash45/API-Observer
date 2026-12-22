@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, ArrowDown, ArrowRight, BarChart3, Check, Clock3, GitBranch, Layers3, LockKeyhole, LogOut, Radio, Send, ShieldCheck, Waypoints, Zap } from "lucide-react";
+import { Activity, ArrowDown, ArrowRight, BarChart3, Check, GitBranch, Layers3, LockKeyhole, LogOut, Radio, Send, ShieldCheck, Waypoints, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -49,61 +49,9 @@ const benefits = [
   {
     icon: Layers3,
     title: "One connected toolkit",
-    description: "Bring API testing, dashboards, traces, and a multi-service demo flow together.",
+    description: "Review request history, performance and traces in one workspace.",
   },
 ];
-
-function ProductPreview() {
-  return (
-    <div className="home-preview" aria-label="Illustration of an API request and its distributed trace">
-      <div className="preview-window">
-        <div className="preview-topbar">
-          <div className="preview-dots" aria-hidden="true"><i /><i /><i /></div>
-          <span>API Observer / Trace explorer</span>
-          <span className="preview-live"><i /> LIVE</span>
-        </div>
-        <div className="preview-request">
-          <span className="preview-method">POST</span>
-          <code>/orders</code>
-          <span className="preview-status"><Check size={13} /> 200 OK</span>
-        </div>
-        <div className="preview-summary">
-          <div><span>TRACE DURATION</span><strong>2.04 <small>sec</small></strong></div>
-          <div><span>SERVICES</span><strong>3 <small>services</small></strong></div>
-          <div><span>STATUS</span><strong className="preview-good">Success</strong></div>
-        </div>
-        <div className="preview-timeline">
-          <div className="timeline-heading"><span>Service timeline</span><span>0 ms <b /> 2,000 ms</span></div>
-          <div className="timeline-row">
-            <span className="timeline-node node-teal" />
-            <span className="timeline-label">order-service</span>
-            <div className="timeline-track"><i className="bar-order" /></div>
-            <small>2.04 s</small>
-          </div>
-          <div className="timeline-row timeline-child">
-            <span className="timeline-node node-blue" />
-            <span className="timeline-label">payment-service</span>
-            <div className="timeline-track"><i className="bar-payment" /></div>
-            <small>1.82 s</small>
-          </div>
-          <div className="timeline-row timeline-child">
-            <span className="timeline-node node-violet" />
-            <span className="timeline-label">inventory-service</span>
-            <div className="timeline-track"><i className="bar-inventory" /></div>
-            <small>0.30 s</small>
-          </div>
-        </div>
-      </div>
-      <div className="preview-float-card">
-        <span className="preview-float-icon"><Clock3 size={16} /></span>
-        <span><small>TRACE CAPTURED</small><strong>Every hop, in context</strong></span>
-        <Check size={17} className="preview-float-check" />
-      </div>
-      <div className="preview-orbit preview-orbit-one" />
-      <div className="preview-orbit preview-orbit-two" />
-    </div>
-  );
-}
 
 export default function HomePage() {
   const { user, logout } = useAuth();
@@ -153,7 +101,7 @@ export default function HomePage() {
             <div className="home-proof-points">
               <span><Check size={15} /> Request history</span>
               <span><Check size={15} /> End-to-end traces</span>
-              <span><Check size={15} /> Live metrics</span>
+              <span><Check size={15} /> Performance analytics</span>
             </div>
             <h1><span>Understand every request.</span><br />See every service.</h1>
             <p className="home-hero-description">
@@ -165,13 +113,15 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-        <section className="showcase" aria-label="API Observer preview">
+        <section className="showcase" aria-label="Request workflow">
           <div className="showcase-copy">
             <span className="home-section-eyebrow">API testing meets observability</span>
             <h2>One request.<br /><span>Every step in view.</span></h2>
-            <p>Follow a request through the order, payment and inventory services. See how long each step took and where the time went.</p>
+            <p>See how API Observer validates a request, sends it to the target API and records the response.</p>
           </div>
-          <ProductPreview />
+          <a className="home-preview" href="/full-api-flow.svg" target="_blank" rel="noreferrer">
+            <img className="preview-window" src="/full-api-flow.svg" alt="Open the API request workflow diagram in a new tab" />
+          </a>
         </section>
 
         <section className="home-workflow section-shell" id="workflow">

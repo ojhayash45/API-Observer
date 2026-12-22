@@ -18,7 +18,7 @@ export default function AdvancedApiBuilder({ selectedRequest }) {
   const [traceOpen, setTraceOpen] = useState(false);
 
   const env = {
-    base_url: "https://jsonplaceholder.typicode.com"
+    ...(process.env.REACT_APP_BASE_URL ? { base_url: process.env.REACT_APP_BASE_URL } : {})
   };
 
   // 🔥 LOAD SELECTED REQUEST (IMPORTANT)
@@ -96,7 +96,7 @@ export default function AdvancedApiBuilder({ selectedRequest }) {
       setError(message);
       setResponse(err.response?.data || null);
       if (err.response?.data) {
-        setMeta({ status: err.response.data.status || "Network error", time: err.response.data.responseTime || 0 });
+        setMeta({ status: err.response.data.status ?? null, time: err.response.data.responseTime ?? null });
       }
     } finally {
       setLoading(false);
@@ -151,7 +151,7 @@ const saveRequest = async () => {
   return (
     <div className="bg-gray-900 text-white p-5 rounded-xl shadow-xl mb-5">
 
-      <h2 className="text-xl font-bold mb-4">🚀 Advanced API Builder</h2>
+      <h2 className="text-xl font-bold mb-4">Advanced API Builder</h2>
 
       {/* METHOD + URL */}
       <div className="flex gap-3 mb-4">
@@ -170,7 +170,7 @@ const saveRequest = async () => {
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="{{base_url}}/todos/1"
+          placeholder="Enter the API URL"
           className="flex-1 bg-gray-800 p-2 rounded"
         />
 
@@ -260,7 +260,7 @@ const saveRequest = async () => {
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder='{"title": "test"}'
+          placeholder='Enter a JSON request body'
           className="w-full bg-gray-800 p-2 rounded"
           rows={5}
         />
@@ -270,8 +270,8 @@ const saveRequest = async () => {
 
       {/* RESPONSE META */}
       <div className="mt-4 flex gap-4">
-        <span>Status: {meta.status}</span>
-        <span>Time: {meta.time} ms</span>
+        {response && meta.status != null && <span>Status: {meta.status}</span>}
+        {response && Number.isFinite(meta.time) && <span>Time: {meta.time} ms</span>}
         {response?.traceId && <button className="trace-action" onClick={() => setTraceOpen(true)}>Trace API</button>}
       </div>
 

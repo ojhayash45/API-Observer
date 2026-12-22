@@ -1,0 +1,82 @@
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: {max-size: "8m", max-file: "3"}
+services:
+  gateway:
+    <<: *runtime
+    image: caddy:2-alpine
+    environment:
+      SITE: ${SITE:?}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [frontend, backend]
+  frontend:
+    <<: *runtime
+    ports: !reset []
+    build:
+      args:
+        REACT_APP_API_URL: https://${SITE:?}
+  backend:
+    <<: *runtime
+    ports: !reset []
+    user: node
+    cap_drop: [ALL]
+    environment:
+      MONGO_URI: mongodb://observer:${DB_PASSWORD:?}@mongodb:27017/api-observability
+      NODE_ENV: production
+      CORS_ORIGIN: https://${SITE:?}
+      OWNER_IP: ${OWNER_IP:?}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?}
+      COOKIE_SECURE: "true"
+      ALLOW_LOCAL_DEMO_TARGETS: "false"
+      REQUEST_TIMEOUT_MS: "12000"
+      MAX_RESPONSE_SIZE_BYTES: "2097152"
+      MONGO_TIMEOUT_MS: "30000"
+      EXECUTION_ORIGINS: https://jsonplaceholder.typicode.com,https://httpbin.org,http://order-service:3100
+  mongodb:
+    <<: *runtime
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - ./deploy/init.js:/docker-entrypoint-initdb.d/observer.js:ro
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.35"]
+    ports: !reset []
+  grafana:
+    <<: *runtime
+    ports: !reset []
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+  prometheus:
+    <<: *runtime
+    ports: !reset []
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=48h", "--storage.tsdb.retention.size=512MB"]
+    volumes:
+      - metrics-data:/prometheus
+  jaeger:
+    <<: *runtime
+    ports: !reset []
+    environment:
+      MEMORY_MAX_TRACES: "500"
+  order-service:
+    <<: *runtime
+    ports: !reset []
+  inventory-service:
+    <<: *runtime
+    ports: !reset []
+  payment-service:
+    <<: *runtime
+    ports: !reset []
+volumes:
+  certificates:
+  metrics-data:
+  grafana-data:
+

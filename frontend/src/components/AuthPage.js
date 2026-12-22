@@ -73,7 +73,7 @@ export default function AuthPage({ mode }) {
               maxLength={254}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter your email address"
               required
             />
           </label>
