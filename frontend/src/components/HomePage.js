@@ -150,8 +150,12 @@ export default function HomePage() {
       <main>
         <section className="home-hero" id="overview">
           <div className="home-hero-copy">
-            <div className="home-kicker"><span /> API TESTING MEETS OBSERVABILITY</div>
-            <h1>Understand every request.<br /><span>See every service.</span></h1>
+            <div className="home-proof-points">
+              <span><Check size={15} /> Request history</span>
+              <span><Check size={15} /> End-to-end traces</span>
+              <span><Check size={15} /> Live metrics</span>
+            </div>
+            <h1><span>Understand every request.</span><br />See every service.</h1>
             <p className="home-hero-description">
               API Observer brings API execution, performance analytics, and distributed tracing into one clear workspace—so you can find out what happened and why.
             </p>
@@ -159,20 +163,21 @@ export default function HomePage() {
               <Link className="home-primary-button" to="/builder">Explore the API builder <ArrowRight size={17} /></Link>
               <a className="home-secondary-link" href="#workflow"><span><ArrowDown size={16} /></span> See how it works</a>
             </div>
-            <div className="home-proof-points">
-              <span><Check size={15} /> Request history</span>
-              <span><Check size={15} /> End-to-end traces</span>
-              <span><Check size={15} /> Live metrics</span>
-            </div>
+          </div>
+        </section>
+        <section className="showcase" aria-label="API Observer preview">
+          <div className="showcase-copy">
+            <span className="home-section-eyebrow">API testing meets observability</span>
+            <h2>One request.<br /><span>Every step in view.</span></h2>
+            <p>Follow a request through the order, payment and inventory services. See how long each step took and where the time went.</p>
           </div>
           <ProductPreview />
-          <div className="home-hero-grid" aria-hidden="true" />
         </section>
 
         <section className="home-workflow section-shell" id="workflow">
           <div className="home-section-heading">
             <span className="home-section-eyebrow">FROM REQUEST TO ROOT CAUSE</span>
-            <h2>A clearer workflow for your APIs.</h2>
+            <h2>A clearer workflow <span>for your APIs.</span></h2>
             <p>Go from a single API call to a full picture of how your services performed.</p>
           </div>
           <div className="workflow-grid">

@@ -8,7 +8,7 @@ import TraceViewer from "./TraceViewer";
 
 const API = process.env.REACT_APP_API_URL || "http://localhost:3000";
 const REFRESH_MS = Math.max(5000, Number(process.env.REACT_APP_ANALYTICS_REFRESH_MS || 15000));
-const STATUS_COLORS = { "2xx": "#FFA586", "3xx": "#758198", "4xx": "#B51A2B", "5xx": "#E05B68", network: "#AEB8CA" };
+const STATUS_COLORS = { "2xx": "#00CDDF", "3xx": "#B7A6FF", "4xx": "#EDC686", "5xx": "#FF608D", network: "#B8C2DE" };
 const EMPTY_DATA = {
   overview: { totalRequests: 0, successfulRequests: 0, failedRequests: 0, averageLatency: 0, errorRate: 0, minLatency: 0, maxLatency: 0 },
   statusDistribution: [], latencyTrend: [], slowApis: [], topFailureApis: [], topVolumeApis: [],
@@ -192,13 +192,13 @@ export default function Dashboard() {
           {trend.length === 0 ? <div className="empty-state chart-empty">No requests in this time range.</div> : (
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={trend} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
-                <CartesianGrid stroke="#384358" strokeDasharray="3 3" />
+                <CartesianGrid stroke="#383762" strokeDasharray="3 3" />
                 <XAxis dataKey="timestamp" tickFormatter={(value) => new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} minTickGap={30} />
                 <YAxis unit=" ms" />
                 <Tooltip content={<LatencyTooltip />} />
-                <ReferenceLine y={Number(filters.slowThresholdMs) || 1000} stroke="#FFA586" strokeDasharray="4 4" label="Slow" />
-                <Line type="monotone" dataKey="latency" name="Latency" stroke="#FFA586" strokeWidth={2} dot={(props) => {
-                  const color = props.payload.slow ? "#B51A2B" : props.payload.success ? "#FFA586" : "#B51A2B";
+                <ReferenceLine y={Number(filters.slowThresholdMs) || 1000} stroke="#EDC686" strokeDasharray="4 4" label="Slow" />
+                <Line type="monotone" dataKey="latency" name="Latency" stroke="#00CDDF" strokeWidth={2} dot={(props) => {
+                  const color = props.payload.slow ? "#EDC686" : props.payload.success ? "#00CDDF" : "#FF608D";
                   return <circle cx={props.cx} cy={props.cy} r={3} fill={color} stroke={color} />;
                 }} activeDot={{ r: 6 }} />
               </LineChart>

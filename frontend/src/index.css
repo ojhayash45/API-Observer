@@ -2,7 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; --bg: #161E2F; --panel: #242F49; --line: #384358; --text: #F2EFF1; --muted: #B7BECC; --accent: #FFA586; --accent-strong: #FFA586; --accent-soft: #541A2E; --blue: #384358; --blue-ink: #D0D7E2; --danger: #B51A2B; }
+:root {
+  color-scheme: dark;
+  --bg: #051F20;
+  --panel: #0B2B26;
+  --line: #235347;
+  --text: #DAF1DE;
+  --muted: #A8C9B5;
+  --accent: #8EB69B;
+  --accent-strong: #8EB69B;
+  --accent-soft: #163832;
+  --blue: #163832;
+  --blue-ink: #B7E3C4;
+  --danger: #E79286;
+}
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", sans-serif; }
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); background: var(--bg); }
@@ -498,8 +511,8 @@ body, .app-shell, .home-page, .auth-loading {
 
 .home-register:hover, .home-primary-button:hover, .auth-submit:hover:not(:disabled) {
   color: var(--bg);
-  background: #F08B6A;
-  border-color: #F08B6A;
+  background: #DAF1DE;
+  border-color: #DAF1DE;
 }
 
 .home-kicker, .home-section-eyebrow, .home-hero h1 span, .benefits-intro h2 span, .auth-kicker {
@@ -512,11 +525,11 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .home-kicker > span {
-  box-shadow: 0 0 0 4px #FFA58630;
+  box-shadow: 0 0 0 4px #8EB69B30;
 }
 
 .home-hero-grid {
-  background-image: radial-gradient(#384358 1px, transparent 1px);
+  background-image: radial-gradient(#235347 1px, transparent 1px);
 }
 
 .home-secondary-link > span, .benefit-icon, .preview-float-icon {
@@ -553,7 +566,7 @@ body, .app-shell, .home-page, .auth-loading {
 .auth-error {
   color: #FFD0C5;
   background: var(--accent-soft);
-  border-color: var(--danger);
+  border-color: var(--accent);
 }
 
 .workflow-card, .benefit-card, .preview-window {
@@ -574,7 +587,7 @@ body, .app-shell, .home-page, .auth-loading {
 
 .home-cta {
   background: var(--accent-soft);
-  border-color: var(--danger);
+  border-color: var(--accent);
 }
 
 .home-cta-icon {
@@ -587,7 +600,7 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .preview-dots i:nth-child(2) {
-  background: var(--danger);
+  background: var(--line);
 }
 
 .preview-dots i:nth-child(3), .timeline-node.node-blue {
@@ -608,25 +621,25 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .bar-order {
-  background: linear-gradient(90deg, #FFA586, #F08B6A);
+  background: linear-gradient(90deg, #8EB69B, #DAF1DE);
 }
 
 .bar-payment {
-  background: linear-gradient(90deg, #B51A2B, #D54A57);
+  background: linear-gradient(90deg, #609E85, #8EB69B);
 }
 
 .bar-inventory {
-  background: linear-gradient(90deg, #541A2E, #8B3446);
+  background: linear-gradient(90deg, #397966, #69A88B);
 }
 
 .auth-page {
-  background: radial-gradient(ellipse at 18% 15%, #541A2E 0, transparent 38%), radial-gradient(ellipse at 85% 85%, #384358 0, transparent 37%), var(--bg);
+  background: radial-gradient(ellipse at 18% 15%, #163832 0, transparent 38%), radial-gradient(ellipse at 85% 85%, #235347 0, transparent 37%), var(--bg);
 }
 
 .auth-card {
   background: var(--panel);
   border-color: var(--line);
-  box-shadow: 0 24px 70px #090E1B80;
+  box-shadow: 0 24px 70px #02141380;
 }
 
 .auth-form input, .main-content .analytics-filters input, .main-content .analytics-filters select, .main-content .page-size-select select, .main-content .filters input, .main-content .filters select {
@@ -637,8 +650,8 @@ body, .app-shell, .home-page, .auth-loading {
 
 .auth-form input:focus, .main-content .analytics-filters input:focus, .main-content .analytics-filters select:focus, .main-content .filters input:focus, .main-content .filters select:focus {
   border-color: var(--accent);
-  outline-color: #FFA58660;
-  box-shadow: 0 0 0 3px #FFA58630;
+  outline-color: #8EB69B60;
+  box-shadow: 0 0 0 3px #8EB69B30;
 }
 
 .main-content .panel, .main-content .metric-card, .main-content .flow-diagram-panel, .main-content .trace-dialog {
@@ -655,7 +668,7 @@ body, .app-shell, .home-page, .auth-loading {
 .main-content .secondary-button:hover, .main-content .clear-filter:hover, .main-content .pagination button:not(:disabled):hover, .main-content .row-actions button:hover {
   color: var(--accent);
   background: var(--accent-soft);
-  border-color: var(--danger);
+  border-color: var(--accent);
 }
 
 .main-content .status-legend button:hover, .main-content .status-legend button.selected, .main-content .percentile-grid > div, .main-content .endpoint-status-summary span, .main-content .trace-id-card, .main-content .trace-span-details {
@@ -668,7 +681,7 @@ body, .app-shell, .home-page, .auth-loading {
   color: var(--text);
   background: var(--panel);
   border-color: var(--line);
-  box-shadow: 0 8px 26px #090E1B80;
+  box-shadow: 0 8px 26px #02141380;
 }
 
 .main-content .trace-dialog-header, .main-content .record-details > div, .main-content .trace-span-row {
@@ -676,7 +689,7 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .main-content .trace-timeline-cell {
-  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), #384358 calc(25% - 1px), #384358 25%);
+  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), #235347 calc(25% - 1px), #235347 25%);
   border-color: var(--line);
 }
 
@@ -689,7 +702,7 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .main-content .trace-failed-label, .main-content .trace-span-error .trace-span-name strong, .main-content .trace-span-error > .trace-span-row > span:last-child {
-  color: #FFA586;
+  color: #8EB69B;
 }
 
 .main-content .trace-timeline-bar.failed, .main-content .trace-span-error .trace-timeline-bar {
@@ -701,7 +714,7 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .main-content .network-error-row strong {
-  color: #FFA586;
+  color: #8EB69B;
 }
 
 .main-content .trace-span-details pre, .main-content .record-details pre {
@@ -715,19 +728,19 @@ body, .app-shell, .home-page, .auth-loading {
 }
 
 .main-content .status-chip.good, .main-content .trace-action, .main-content .success-state {
-  color: #F2EFF1;
+  color: #DAF1DE;
   background: var(--blue);
-  border-color: #59657A;
+  border-color: #235347;
 }
 
 .main-content .trace-action:hover {
-  background: #384358;
+  background: #235347;
 }
 
 .main-content .status-chip.bad, .main-content .error-state, .main-content .delete-action {
   color: #FFD0C5;
   background: var(--accent-soft);
-  border-color: var(--danger);
+  border-color: var(--accent);
 }
 
 .main-content .delete-action {
@@ -761,13 +774,13 @@ body, .app-shell, .home-page, .auth-loading {
 
 .main-content .bg-green-500 {
   color: var(--text) !important;
-  background: var(--danger) !important;
+  background: var(--line) !important;
 }
 
 .main-content .bg-black {
   color: var(--accent) !important;
   background: var(--accent-soft) !important;
-  border-color: var(--danger);
+  border-color: var(--accent);
 }
 
 .main-content .text-green-400 {
@@ -824,3 +837,92 @@ body, .app-shell, .home-page, .auth-loading {
 .auth-form input::placeholder, .main-content input::placeholder {
   color: var(--muted);
 }
+
+/* Forest surfaces and interaction states */
+::selection { background: #8EB69B; color: var(--bg); }
+.home-page {
+  background-image: radial-gradient(ellipse 55% 580px at 77% 310px, #235347, transparent 88%);
+}
+.home-hero-grid { opacity: .34; background-image: radial-gradient(#8EB69B 1px, transparent 1px); }
+.preview-orbit { border-color: #8EB69B66; }
+.preview-window, .auth-card {
+  border-color: #8EB69B55;
+  border-radius: 22px;
+  box-shadow: 0 28px 65px #02141388, inset 0 1px #DAF1DE12;
+}
+.preview-float-card {
+  background: var(--accent-soft);
+  box-shadow: 0 14px 35px #02141388;
+  border-color: #8EB69B55;
+}
+.preview-request, .preview-summary, .preview-topbar { background: var(--accent-soft); }
+.timeline-track { background: var(--line); }
+.preview-dots i:nth-child(2), .timeline-node.node-blue { background: #609E85; }
+.preview-dots i:nth-child(3), .timeline-node.node-violet { background: var(--text); }
+.timeline-row small, .preview-float-card small, .preview-summary small,
+.brand small, .nav-link, .main-content .recharts-cartesian-axis-tick-value {
+  color: var(--muted);
+  fill: var(--muted);
+}
+.home-primary-button, .home-register, .auth-submit {
+  border-radius: 999px;
+  background: linear-gradient(115deg, var(--text), var(--accent));
+  box-shadow: 0 5px 22px #8EB69B20;
+}
+.home-cta, .main-content .metric-card {
+  background: linear-gradient(125deg, var(--accent-soft), var(--panel));
+  border-color: var(--line);
+}
+.home-cta { border-radius: 24px; }
+.workflow-card, .benefit-card, .main-content .metric-card, .main-content .panel,
+.main-content .flow-diagram-panel, .main-content .trace-dialog {
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #02141333, inset 0 1px #DAF1DE08;
+}
+.main-content { background: radial-gradient(ellipse 80% 420px at 72% 0, #163832, transparent); }
+.sidebar { background: linear-gradient(var(--panel), var(--bg)); }
+.nav-link.active { background: var(--line); color: var(--text); }
+.main-content .metric-card strong, .history-table { font-variant-numeric: tabular-nums; }
+.main-content .method-chip, .main-content .status-legend button { color: var(--text); }
+.main-content .flow-diagram-viewport { border-color: var(--line); }
+.main-content .bg-black { border-color: var(--line); }
+.main-content .status-chip.bad, .main-content .error-state, .main-content .delete-action, .auth-error {
+  color: #FFD0C5;
+  background: #432729;
+  border-color: #995A52;
+}
+.main-content .trace-failed-label, .main-content .trace-span-error .trace-span-name strong,
+.main-content .trace-span-error > .trace-span-row > span:last-child, .main-content .network-error-row strong {
+  color: var(--danger);
+}
+.main-content .trace-timeline-bar.failed, .main-content .trace-span-error .trace-timeline-bar {
+  background: var(--danger);
+}
+.main-content .slow-latency { color: #EDC686; }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.nav-link, .main-content button, .history-table tbody tr, .main-content .metric-card,
+.workflow-card, .benefit-card, .preview-window, .home-primary-button, .home-register, .auth-submit {
+  transition: background-color .2s, border-color .2s, box-shadow .2s, transform .25s, filter .2s;
+}
+@media (hover: hover) {
+  .history-table tbody tr:hover, .main-content .insight-row:hover { background-color: #8EB69B12; }
+  .main-content button:enabled:hover { filter: brightness(1.18); }
+  .workflow-card:hover, .benefit-card:hover, .main-content .metric-card:hover, .preview-window:hover {
+    border-color: #8EB69BAA;
+    box-shadow: 0 14px 36px #02141366, 0 0 22px #8EB69B0D;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workflow-card:hover, .benefit-card:hover, .main-content .metric-card:hover { transform: translateY(-3px); }
+  .preview-window:hover { transform: perspective(1200px) rotateY(0) translateY(-4px); }
+  .home-primary-button:hover, .home-register:hover, .auth-submit:enabled:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px #8EB69B38;
+  }
+}
+/* Keep the animated confirmation below the service timings. */
+.home-preview { align-content: center; gap: 12px; }
+.preview-float-card { position: relative; justify-self: end; right: 0; bottom: 0; }
